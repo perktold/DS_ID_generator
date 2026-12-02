@@ -81,7 +81,7 @@ Timestamp-based ID generation allows IDs to be sorted chronologically. However, 
 
 The architecture must therefore balance uniqueness, chronological ordering, scalability, performance and fault tolerance.
 %   3. Contribution: Clearly state what your system does, summarize the component variants researched, and list your main design and empirical contributions (bullet points work well here).
-Preliminary research has shown that the current state-of-the-art ID generations systems are based originally developed by Twitter (now X) `Snowflake ID` \cite{twitter2010snowflake} algorithm.
+Preliminary research has shown that the current state-of-the-art ID generations systems are based on the `Snowflake ID` \cite{twitter2010snowflake} algorithm, originally developed by Twitter (now X).
 
 Therefore the project investigates two approaches to distributed unique ID
 generation: a Snowflake-style  approach combining timestamps, worker
@@ -127,43 +127,20 @@ This approach avoids the clock-drift problem but depending on the size of B migh
 Blocksize B can be fixed and the ideal value for B can be estimated empirically; or nodes can adaptively decide on their preferred blocksize (this will be investigated and decided on in the following sessions)
 
 
-State model: only shared state is next\textsubscript{block}\textsubscript{start} which gets atomically updated each ID block prefetch. Nodes store their current ID block and how many of those IDs are already used.
+\textbf{State model}: only shared state is next\textsubscript{block}\textsubscript{start} which gets atomically updated each ID block prefetch. Nodes store their current ID block and how many of those IDs are already used.
 
-Resilience goals: tolerate etcd minority failure with no impact, prefetching allows nodes to keep serving until local blocks are exhausted even on majority etcd outage. Outage will introduce gaps in the ID blocks but no duplicates which is acceptable.
+\textbf{Resilience goals}: tolerate etcd minority failure with no impact, prefetching allows nodes to keep serving until local blocks are exhausted even on majority etcd outage. Outage will introduce gaps in the ID blocks but no duplicates which is acceptable.
 
-
-
-%   4. Paper Organization: Briefly outline the remaining sections in 2-3 sentences.
 For the current milestone (MS1), we focus on the problem statement, initial related work, proposed architecture, interface contracts, state model, availability and resilience goals, and a concrete research plan comparing two approaches. Implementation details and experimental results will be added in the later milestones.
-
-% - Grounding rule: Define every technical term upon first use. Back all claims with citations (\cite{}) to foundational papers or established industry systems.
-% Introduce your project in detail. Do not leave open questions, and define every distributed systems concept used during the project. Defend all technical claims properly with scientific references or established industry systems.
+\textbf{System Architecture}:
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=0.55\columnwidth]{ds_image.png}}
-\caption{High-level system architecture. Keep the figure compact (0.5--0.65$\backslash$columnwidth) with minimal whitespace and very large, bold text labels so every component and arrow is immediately legible. Focus on logical roles and highlight the researched design component.}
-\label{fig}
+    \includegraphics[width=\linewidth]{system_architecture.jpg}
+    \caption{System Architecture of approach B (Block Allocation)}
+    \label{fig:system_architecture}
 \end{figure}
 
-
-
-
-%\section{Related Works}
-% WRITING & DRAFTING GUIDELINES (Target: ~0.75 to 1 page):
-% - Organize thematically (e.g., by consensus models, storage architectures, or scheduling paradigms) rather than listing papers chronologically.
-% - For each referenced work (\cite{}), summarize its core approach in 1-2 sentences and explicitly contrast it with your system and researched component (what you adopted, simplified, or adapted).
-% - Keep scope realistic: Compare against 5 to 8 foundational papers or classic systems relevant to your lab project.
-% Provide a structured summary of similar systems and related scientific works. Use \cite{} to reference papers, and briefly contrast their approaches with your system design choices.
-
-\section{System Design and Component Research}
-
-% WRITING & DRAFTING GUIDELINES (Target: ~1.5 to 2 pages):
-% - Move from high-level architecture (referencing Fig.~\ref{fig}) to deep component-level design analysis using clear subsections:
-%   1. System Model & Assumptions: Explicitly state network assumptions (synchronous vs. partial synchrony vs. asynchronous), failure model (crash-stop vs. crash-recovery), and consistency guarantees.
-%   2. Overall Architecture & Protocol: Describe core components, message flows, and state transitions concisely.
-%   3. Component Research & Design Alternatives: Dedicate a dedicated subsection analyzing the core system design component you researched (e.g., comparing Design A vs. Design B, such as synchronous vs. asynchronous replication, static vs. consistent hashing, or eager vs. lazy state sync). Discuss theoretical complexity, CAP/PACELC trade-offs, and expected bottlenecks for each variant.
-% - Grounding rule: Describe only mechanisms actually implemented and tested in the codebase; keep explanations crisp and avoid unnecessary theoretical over-engineering.
-Interface: very simple;
+\textbf{Interface}: very simple;
 
 \begin{center}
 \begin{tabular}{ll}
@@ -206,13 +183,33 @@ Interface: very simple;
 
 % Describe your final project, moving from an abstract architectural overview to specific protocol details and a rigorous design analysis of your researched system component. Justify all architectural trade-offs clearly.
 
-%\section{Implementation}
+% \section{Implementation}
+
+% \section{Related Works}
+% WRITING & DRAFTING GUIDELINES (Target: ~0.75 to 1 page):
+% - Organize thematically (e.g., by consensus models, storage architectures, or scheduling paradigms) rather than listing papers chronologically.
+% - For each referenced work (\cite{}), summarize its core approach in 1-2 sentences and explicitly contrast it with your system and researched component (what you adopted, simplified, or adapted).
+% - Keep scope realistic: Compare against 5 to 8 foundational papers or classic systems relevant to your lab project.
+% Provide a structured summary of similar systems and related scientific works. Use \cite{} to reference papers, and briefly contrast their approaches with your system design choices.
+
+% \section{System Design and Component Research}
+
+% WRITING & DRAFTING GUIDELINES (Target: ~1.5 to 2 pages):
+% - Move from high-level architecture (referencing Fig.~\ref{fig}) to deep component-level design analysis using clear subsections:
+%   1. System Model & Assumptions: Explicitly state network assumptions (synchronous vs. partial synchrony vs. asynchronous), failure model (crash-stop vs. crash-recovery), and consistency guarantees.
+%   2. Overall Architecture & Protocol: Describe core components, message flows, and state transitions concisely.
+%   3. Component Research & Design Alternatives: Dedicate a dedicated subsection analyzing the core system design component you researched (e.g., comparing Design A vs. Design B, such as synchronous vs. asynchronous replication, static vs. consistent hashing, or eager vs. lazy state sync). Discuss theoretical complexity, CAP/PACELC trade-offs, and expected bottlenecks for each variant.
+% - Grounding rule: Describe only mechanisms actually implemented and tested in the codebase; keep explanations crisp and avoid unnecessary theoretical over-engineering.
+
+
+% Describe your final project, moving from an abstract architectural overview to specific protocol details and a rigorous design analysis of your researched system component. Justify all architectural trade-offs clearly.
+
 % WRITING & DRAFTING GUIDELINES (Target: ~0.75 to 1 page):
 % - Detail the concrete software stack: programming languages, RPC/networking frameworks (e.g., gRPC, ZeroMQ, raw sockets), serialization formats (e.g., Protobuf, JSON), and storage engines.
 % - Explain how the researched component variants were cleanly modularized in code (e.g., via pluggable interfaces/strategies) so they could be benchmarked fairly under identical conditions.
 % - Note key concurrency, threading, or state-machine challenges resolved.
 % - Grounding rule: Reflect the exact structure, libraries, and dependencies present in the project repository.
-Provide specific details about the libraries, frameworks, and software used to implement your project and modularize the researched component. Provide a link to the \textit{GitLab} repository of the project as a footnote
+% Provide specific details about the libraries, frameworks, and software used to implement your project and modularize the researched component. Provide a link to the \textit{GitLab} repository of the project as a footnote
 %\footnote{\url{https://git.uibk.ac.at/csbc6404/ds_id_generator}}.
 
 %\section{Evaluation Setup}
