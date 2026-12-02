@@ -131,6 +131,50 @@ State model: only shared state is next\textsubscript{block}\textsubscript{start}
 
 Resilience goals: tolerate etcd minority failure with no impact, prefetching allows nodes to keep serving until local blocks are exhausted even on majority etcd outage. Outage will introduce gaps in the ID blocks but no duplicates which is acceptable.
 
+
+
+%   4. Paper Organization: Briefly outline the remaining sections in 2-3 sentences.
+For the current milestone (MS1), we focus on the problem statement, initial related work, proposed architecture, interface contracts, state model, availability and resilience goals, and a concrete research plan comparing two approaches. Implementation details and experimental results will be added in the later milestones.
+
+% - Grounding rule: Define every technical term upon first use. Back all claims with citations (\cite{}) to foundational papers or established industry systems.
+% Introduce your project in detail. Do not leave open questions, and define every distributed systems concept used during the project. Defend all technical claims properly with scientific references or established industry systems.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.55\columnwidth]{ds_image.png}}
+\caption{High-level system architecture. Keep the figure compact (0.5--0.65$\backslash$columnwidth) with minimal whitespace and very large, bold text labels so every component and arrow is immediately legible. Focus on logical roles and highlight the researched design component.}
+\label{fig}
+\end{figure}
+
+
+
+
+%\section{Related Works}
+% WRITING & DRAFTING GUIDELINES (Target: ~0.75 to 1 page):
+% - Organize thematically (e.g., by consensus models, storage architectures, or scheduling paradigms) rather than listing papers chronologically.
+% - For each referenced work (\cite{}), summarize its core approach in 1-2 sentences and explicitly contrast it with your system and researched component (what you adopted, simplified, or adapted).
+% - Keep scope realistic: Compare against 5 to 8 foundational papers or classic systems relevant to your lab project.
+% Provide a structured summary of similar systems and related scientific works. Use \cite{} to reference papers, and briefly contrast their approaches with your system design choices.
+
+\section{System Design and Component Research}
+
+% WRITING & DRAFTING GUIDELINES (Target: ~1.5 to 2 pages):
+% - Move from high-level architecture (referencing Fig.~\ref{fig}) to deep component-level design analysis using clear subsections:
+%   1. System Model & Assumptions: Explicitly state network assumptions (synchronous vs. partial synchrony vs. asynchronous), failure model (crash-stop vs. crash-recovery), and consistency guarantees.
+%   2. Overall Architecture & Protocol: Describe core components, message flows, and state transitions concisely.
+%   3. Component Research & Design Alternatives: Dedicate a dedicated subsection analyzing the core system design component you researched (e.g., comparing Design A vs. Design B, such as synchronous vs. asynchronous replication, static vs. consistent hashing, or eager vs. lazy state sync). Discuss theoretical complexity, CAP/PACELC trade-offs, and expected bottlenecks for each variant.
+% - Grounding rule: Describe only mechanisms actually implemented and tested in the codebase; keep explanations crisp and avoid unnecessary theoretical over-engineering.
+Interface: very simple;
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+/health & is the system up? debug info (eg; next id block)\\
+/id & generates and returns one id\\
+/ids?n=K & generates and returns a block of K ids\\
+\hline
+\end{tabular}
+\end{center}
+
 \textbf{Research questions:}
 
 \begin{itemize}
@@ -159,65 +203,26 @@ Resilience goals: tolerate etcd minority failure with no impact, prefetching all
 \end{itemize}
 \end{itemize}
 
-%   4. Paper Organization: Briefly outline the remaining sections in 2-3 sentences.
-For the current milestone (MS1), we focus on the problem statement, initial related work, proposed architecture, interface contracts, state model, availability and resilience goals, and a concrete research plan comparing two approaches. Implementation details and experimental results will be added in the later milestones.
 
-% - Grounding rule: Define every technical term upon first use. Back all claims with citations (\cite{}) to foundational papers or established industry systems.
-% Introduce your project in detail. Do not leave open questions, and define every distributed systems concept used during the project. Defend all technical claims properly with scientific references or established industry systems.
+% Describe your final project, moving from an abstract architectural overview to specific protocol details and a rigorous design analysis of your researched system component. Justify all architectural trade-offs clearly.
 
-\begin{figure}[htbp]
-\centerline{\includegraphics[width=0.55\columnwidth]{ds_image.png}}
-\caption{High-level system architecture. Keep the figure compact (0.5--0.65$\backslash$columnwidth) with minimal whitespace and very large, bold text labels so every component and arrow is immediately legible. Focus on logical roles and highlight the researched design component.}
-\label{fig}
-\end{figure}
-
-\section{Related Works}
-% WRITING & DRAFTING GUIDELINES (Target: ~0.75 to 1 page):
-% - Organize thematically (e.g., by consensus models, storage architectures, or scheduling paradigms) rather than listing papers chronologically.
-% - For each referenced work (\cite{}), summarize its core approach in 1-2 sentences and explicitly contrast it with your system and researched component (what you adopted, simplified, or adapted).
-% - Keep scope realistic: Compare against 5 to 8 foundational papers or classic systems relevant to your lab project.
-% Provide a structured summary of similar systems and related scientific works. Use \cite{} to reference papers, and briefly contrast their approaches with your system design choices.
-
-\section{System Design and Component Research}
-
-% WRITING & DRAFTING GUIDELINES (Target: ~1.5 to 2 pages):
-% - Move from high-level architecture (referencing Fig.~\ref{fig}) to deep component-level design analysis using clear subsections:
-%   1. System Model & Assumptions: Explicitly state network assumptions (synchronous vs. partial synchrony vs. asynchronous), failure model (crash-stop vs. crash-recovery), and consistency guarantees.
-%   2. Overall Architecture & Protocol: Describe core components, message flows, and state transitions concisely.
-%   3. Component Research & Design Alternatives: Dedicate a dedicated subsection analyzing the core system design component you researched (e.g., comparing Design A vs. Design B, such as synchronous vs. asynchronous replication, static vs. consistent hashing, or eager vs. lazy state sync). Discuss theoretical complexity, CAP/PACELC trade-offs, and expected bottlenecks for each variant.
-% - Grounding rule: Describe only mechanisms actually implemented and tested in the codebase; keep explanations crisp and avoid unnecessary theoretical over-engineering.
-Interface: very simple;
-
-\begin{center}
-\begin{tabular}{ll}
-\hline
-/health & is the system up? debug info (eg; next id block)\\
-/id & generates and returns one id\\
-/ids?n=K & generates and returns a block of K ids\\
-\hline
-\end{tabular}
-\end{center}
-
-
-Describe your final project, moving from an abstract architectural overview to specific protocol details and a rigorous design analysis of your researched system component. Justify all architectural trade-offs clearly.
-
-\section{Implementation}
+%\section{Implementation}
 % WRITING & DRAFTING GUIDELINES (Target: ~0.75 to 1 page):
 % - Detail the concrete software stack: programming languages, RPC/networking frameworks (e.g., gRPC, ZeroMQ, raw sockets), serialization formats (e.g., Protobuf, JSON), and storage engines.
 % - Explain how the researched component variants were cleanly modularized in code (e.g., via pluggable interfaces/strategies) so they could be benchmarked fairly under identical conditions.
 % - Note key concurrency, threading, or state-machine challenges resolved.
 % - Grounding rule: Reflect the exact structure, libraries, and dependencies present in the project repository.
 Provide specific details about the libraries, frameworks, and software used to implement your project and modularize the researched component. Provide a link to the \textit{GitLab} repository of the project as a footnote
-\footnote{\url{https://git.uibk.ac.at/csbc6404/ds_id_generator}}.
+%\footnote{\url{https://git.uibk.ac.at/csbc6404/ds_id_generator}}.
 
-\section{Evaluation Setup}
+%\section{Evaluation Setup}
 % WRITING & DRAFTING GUIDELINES (Target: ~0.75 to 1 page):
 % - Structure into subsections (e.g., Testbed & Infrastructure, Workloads & Datasets, Metrics & Configuration) to ensure full reproducibility.
 % - Infrastructure: Specify CPU, RAM, OS, network topology, containerization/orchestration (e.g., Docker, Kubernetes, bare-metal cluster), and fault/network injection tools (e.g., tc/netem, container kills).
 % - Parameters: List cluster sizes, replication factors, request rates, read/write ratios, payload sizes, and number of repetitions per experiment.
-Provide sufficient detail regarding the hardware/cloud infrastructure, datasets or workload generators, and system configurations to allow full reproduction of your experiments.
+%Provide sufficient detail regarding the hardware/cloud infrastructure, datasets or workload generators, and system configurations to allow full reproduction of your experiments.
 
-\section{Evaluation Results}
+%\section{Evaluation Results}
 % WRITING & DRAFTING GUIDELINES (Target: ~1.5 to 2 pages):
 % - Organize by research question or experiment goal, explicitly comparing your researched component variants (e.g., Baseline vs. Variant A vs. Variant B across throughput, tail latency, and fault recovery).
 % - Follow a consistent pattern for each experiment:
@@ -225,13 +230,13 @@ Provide sufficient detail regarding the hardware/cloud infrastructure, datasets 
 %   2. Execution: Which parameters vary and which remain fixed?
 %   3. Analysis: Interpret the plotted numbers—explain *why* bottlenecks, inflection points, or trade-offs occur rather than merely reading numbers off the graph.
 % - Visuals & Sizing: Keep plots compact (width=0.55\columnwidth to 0.65\columnwidth, trimmed margins) so they occupy minimal page space, while enforcing VERY LARGE font sizes (14pt–18pt) for axis titles, tick labels, and legends. Report percentiles (p50, p95, p99) and error bars where applicable.
-Present and explain your experimental results, detailing each experiment's purpose, execution, and comparative findings across your component designs. Justify the selected experiments and deeply analyze the underlying causes using compact, high-legibility figures.
+%Present and explain your experimental results, detailing each experiment's purpose, execution, and comparative findings across your component designs. Justify the selected experiments and deeply analyze the underlying causes using compact, high-legibility figures.
 
-\section{Conclusions}
+%\section{Conclusions}
 % WRITING & DRAFTING GUIDELINES (Target: ~0.5 page):
 % - Paragraph 1 (Summary): Recap the system built, key takeaways from the component design research, and primary quantitative findings (no new claims).
 % - Paragraph 2 (Limitations & Future Work): Candidly identify 2-3 current limitations (e.g., single-point bottlenecks, lack of dynamic membership, memory constraints) and state concrete engineering steps to resolve them.
-Summarize the main contributions of your implementation and the primary conclusions drawn from your component evaluation. Precisely discuss current limitations and clarify how you would address them in future iterations.
+%Summarize the main contributions of your implementation and the primary conclusions drawn from your component evaluation. Precisely discuss current limitations and clarify how you would address them in future iterations.
 
 \bibliographystyle{ieeetr}
 \bibliography{references}
