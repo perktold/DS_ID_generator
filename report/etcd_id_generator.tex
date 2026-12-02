@@ -1,0 +1,82 @@
+% Created 2026-12-02 Wed 15:25
+% Intended LaTeX compiler: pdflatex
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\date{\today}
+\title{}
+\hypersetup{
+ pdfauthor={},
+ pdftitle={},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={},
+ pdflang={English}}
+\begin{document}
+
+\tableofcontents
+
+Approach B:
+
+Instead of deriving IDs from time and node identity as in Snowflake (Approach A), generator nodes claim contiguous blocks of IDs from a replicated counter stored in a etcd cluster. etcd supports atomic compare and swap, this is useful to prevent nodes from claiming the same block.
+
+Generating nodes prefetch an ID block of size B each time their current one drops below a certain threshold (for example 20\%), this way refills don't block incoming requests.
+
+This approach avoids the clock-drift problem but depending on the size of B might add a lot of synchronization traffic compared to Snowflake (this will be a point of comparison between the two approaches)
+
+Blocksize B can be fixed and the ideal value for B can be estimated empirically; or nodes can adaptively decide on their preferred blocksize (this will be investigated and decided on in the following sessions)
+
+Interface: very simple;
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+/health & is the system up? debug info (eg; next id block)\\
+/id & generates and returns one id\\
+/ids?n=K & generates and returns a block of K ids\\
+\hline
+\end{tabular}
+\end{center}
+
+State model: only shared state is next\textsubscript{block}\textsubscript{start} which gets atomically updated each ID block prefetch. Nodes store their current ID block and how many of those IDs are already used.
+
+Resilience goals: tolerate etcd minority failure with no impact, prefetching allows nodes to keep serving until local blocks are exhausted even on majority etcd outage. Outage will introduce gaps in the ID blocks but no duplicates which is acceptable.
+
+Research questions:
+
+\begin{itemize}
+\item What is the ideal blocksize B, what should the blocksize depend on in case of an adaptive approach?
+\item How good is ordering quality
+\begin{itemize}
+\item to consider:
+\begin{itemize}
+\item small B leads to more traffic
+\item big B leads to more memory-overhead on the nodes and worse ordering
+\item big B leads to more resilience against majority outage
+\end{itemize}
+\end{itemize}
+\item How does load balancing affect the ordering quality (round robin vs least-connecctions)
+\item central load balancer vs letting the client balance the load
+\begin{itemize}
+\item the latter needs a dedicated client vs just a GET request, the former adds a single point of failure
+\item both need to skip nodes that are down
+\end{itemize}
+\item we will compare this approach to Snowflake
+\begin{itemize}
+\item resistance against minority node outage
+\item resistance against majority node outage
+\item latency for a single request
+\item latency under load (stress test)
+\end{itemize}
+\end{itemize}
+\end{document}
