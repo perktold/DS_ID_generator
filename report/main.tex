@@ -45,7 +45,7 @@
 
 \maketitle
 
-\begin{abstract}
+%\begin{abstract}
 % WRITING & DRAFTING GUIDELINES:
 % - Keep between 150 and 200 words. Write this section last.
 % - Structure in four clear sentences:
@@ -54,8 +54,8 @@
 %   3. Key Mechanisms: Highlight 1-2 core implementation features (e.g., replication, sharding, leader election, adaptive batching).
 %   4. Quantitative Results: State concrete empirical findings comparing your component variants (e.g., throughput in ops/sec, p99 latency, failover recovery time).
 % - Grounding rule: Cite only metrics actually measured in the evaluation; avoid unsupported superlatives.
-Provide a concise summary of this project, exposing the problem addressed, the system and component design alternatives investigated, and the primary numeric results obtained in the evaluation.
-\end{abstract}
+%Provide a concise summary of this project, exposing the problem addressed, the system and component design alternatives investigated, and the primary numeric results obtained in the evaluation.
+%\end{abstract}
 
 \begin{IEEEkeywords}
    % Replace with 4 to 6 standard IEEE terms separated by commas (e.g., Distributed Systems, System Design, Fault Tolerance, Consensus Algorithms, Performance Evaluation).
@@ -131,7 +131,9 @@ Blocksize B can be fixed and the ideal value for B can be estimated empirically;
 
 \textbf{Resilience goals}: tolerate etcd minority failure with no impact, prefetching allows nodes to keep serving until local blocks are exhausted even on majority etcd outage. Outage will introduce gaps in the ID blocks but no duplicates which is acceptable.
 
+%   4. Paper Organization: Briefly outline the remaining sections in 2-3 sentences.
 For the current milestone (MS1), we focus on the problem statement, initial related work, proposed architecture, interface contracts, state model, availability and resilience goals, and a concrete research plan comparing two approaches. Implementation details and experimental results will be added in the later milestones.
+% - Grounding rule: Define every technical term upon first use. Back all claims with citations (\cite{}) to foundational papers or established industry systems.
 \textbf{System Architecture}:
 
 \begin{figure}[htbp]
