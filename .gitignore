@@ -338,3 +338,5 @@ auto/*
 # mac os 
 
 .DS_Store
+
+.pdf
