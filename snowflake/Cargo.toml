@@ -1,0 +1,11 @@
+[package]
+name = "snowflake"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = {version = "0.8.9"}
+tokio = { version = "1.54.1", features = ["full"] }
+zookeeper-client = {version="0.11.3", features = ["tokio"]}
+
+
