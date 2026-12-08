@@ -1,5 +1,5 @@
 use std::time::{SystemTime, UNIX_EPOCH};
-use zookeeper_client::{Acls, Client, CreateMode, Error};
+use zookeeper_client::{Acls, Client, CreateMode, Error, SessionState};
 
 //https://www.epochconverter.com/
 //start: 01.01.2026 : 00:00
@@ -19,7 +19,6 @@ impl Snowflake {
     pub async fn new(client: Client) -> Result<Self, Error> {
         let options = CreateMode::Persistent
             .with_acls(Acls::anyone_all());
-
         client.mkdir("/workers", &options).await?;
 
         let options = CreateMode::Ephemeral
@@ -65,6 +64,9 @@ impl Snowflake {
     }
 
     pub fn snowflake(&mut self) -> Result<u64, &'static str> {
+        if self.client.state() != SessionState::SyncConnected {
+            return Err("ZooKeeper session is unavailable");
+        }
         let mut timestamp = Self::current_timestamp();
 
         // Detect clock rollback
@@ -93,7 +95,15 @@ impl Snowflake {
 
         Ok(id)
     }
-}
+
+pub fn debug_info(&self) -> String {
+    format!(
+        r#"{{"worker_id": {}, "sequence": {}, "last_timestamp": {}}}"#,
+        self.worker_id,
+        self.sequence,
+        self.last_timestamp
+    )
+}}
 
 #[cfg(test)]
 mod tests {

@@ -1,0 +1,22 @@
+#https://kubernetes.io/docs/concepts/overview/working-with-objects/
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: snowflake-id-generator
+spec:
+  
+  selector:
+    matchLabels:
+      app: id-generator
+  replicas: 3
+  template:
+    metadata:
+      labels:
+        app: id-generator
+    spec:
+      containers:
+        - name: id-generator
+          image: id-generator:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8081

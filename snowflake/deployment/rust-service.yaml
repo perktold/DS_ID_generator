@@ -1,0 +1,14 @@
+#https://kubernetes.io/docs/tutorials/services/connect-applications-service/
+apiVersion: v1
+kind: Service
+metadata:
+  name: id-generator
+spec:
+  type: LoadBalancer
+  selector:
+    app: id-generator
+  ports:
+    - port: 80
+      targetPort: 8081
+      protocol: TCP
+
